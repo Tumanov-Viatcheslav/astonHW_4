@@ -1,14 +1,11 @@
 package org.astonhw.services;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.astonhw.dto.UserRequest;
 import org.astonhw.dto.UserResponse;
 import org.astonhw.entities.User;
 import org.astonhw.exceptions.UserNotFoundException;
 import org.astonhw.mappers.UserDtoMapper;
 import org.astonhw.repositories.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
