@@ -1,7 +1,10 @@
 package org.astonhw.exceptions;
 
-public class UserNotFoundException extends RuntimeException {
-  public UserNotFoundException(String message) {
-    super(message);
-  }
+import jakarta.persistence.EntityNotFoundException;
+
+public class UserNotFoundException extends EntityNotFoundException {
+
+    public UserNotFoundException(Long id) {
+        super(String.format("User with id=%d not found", id));
+    }
 }

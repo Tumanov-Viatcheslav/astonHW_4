@@ -18,6 +18,42 @@ services:
       retries: 10
       start_period: 5s
     restart: unless-stopped
+    networks:
+      - user-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: user-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_OPTS: >-
+        -XX:MaxRAMPercentage=75
+        -XX:+UseG1GC
+        -XX:+HeapDumpOnOutOfMemoryError
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - user-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
 
 volumes:
   pgdata:
+
+networks:
+  user-net:
+    driver: bridge

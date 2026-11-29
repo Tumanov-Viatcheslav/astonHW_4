@@ -1,0 +1,10 @@
+target/
+logs/
+.idea/
+*.iml
+.git/
+.gitignore
+.env
+compose.yaml
+Dockerfile
+README.md

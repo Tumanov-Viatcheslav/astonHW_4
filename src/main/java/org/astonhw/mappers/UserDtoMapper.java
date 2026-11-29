@@ -1,12 +1,20 @@
-package org.astonhw.dto;
+package org.astonhw.mappers;
 
+import org.astonhw.dto.UserRequest;
+import org.astonhw.dto.UserResponse;
 import org.astonhw.entities.User;
+import org.mapstruct.*;
 
-public final class UserDtoMapper {
-    private UserDtoMapper() {
-    }
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+public interface UserDtoMapper {
+    UserResponse toResponse(User user);
 
-    public static User toEntity(UserRequest userRequest) {
-        return new User(userRequest.name(), userRequest.email(), userRequest.age());
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    User toEntity(UserRequest userRequest);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    void updateEntityFromDto(UserRequest dto, @MappingTarget User user);
 }

@@ -1,10 +1,18 @@
 package org.astonhw;
 
-import org.astonhw.controllers.UserController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-public class Main {
+@SpringBootApplication
+public class UserApplication {
+
+    private static final Logger logger = LoggerFactory.getLogger(UserApplication.class);
+
     public static void main(String[] args) {
-        SpringApplication.run()
+        logger.info("============Launching application...==========");
+        SpringApplication.run(UserApplication.class, args);
+        logger.info("============Application closed==========");
     }
 }
