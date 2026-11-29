@@ -19,7 +19,6 @@ import java.util.Optional;
 @Service
 @Transactional(readOnly = true)
 public class UserService {
-    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final UserDtoMapper userDtoMapper;
