@@ -2,7 +2,9 @@ package org.astonhw.repositories;
 
 
 import org.astonhw.entities.User;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -37,16 +39,6 @@ class UserRepositoryTest {
 
     @Autowired
     private TestEntityManager entityManager;
-
-    @BeforeEach
-    void printStartTestMessage(TestInfo testInfo) {
-        System.out.println("==========" + testInfo.getDisplayName() + " started==========");
-    }
-
-    @AfterEach
-    void printEndTestMessage(TestInfo testInfo) {
-        System.out.println("===========" + testInfo.getDisplayName() + " ended===========");
-    }
 
     @Nested
     @DisplayName("Create user")
@@ -154,5 +146,4 @@ class UserRepositoryTest {
             assertThat(found).isEmpty();
         }
     }
-
 }

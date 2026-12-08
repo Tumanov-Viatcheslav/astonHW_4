@@ -11,11 +11,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.net.URI;
 import java.util.stream.Collectors;
 
+/**
+ * Exception handler for notification rest controller
+ * Intercepts exceptions and maps them to {@link ProblemDetail} responses
+ */
 @RestControllerAdvice
 public class NotificationExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(NotificationExceptionHandler.class);
 
+    /**
+     * Handles {@link EmailSendingException}
+     *
+     * @param exception thrown {@link EmailSendingException}
+     * @return {@link ProblemDetail} instance with HTTP status 500
+     */
     @ExceptionHandler(EmailSendingException.class)
     public ProblemDetail handleEmailSendingFailed(EmailSendingException exception) {
         logger.warn("Error - failed sending email: {}", exception.getMessage());
@@ -25,9 +35,15 @@ public class NotificationExceptionHandler {
         return problemDetail;
     }
 
+    /**
+     * Handles {@link MethodArgumentNotValidException} validation errors
+     *
+     * @param exception thrown {@link MethodArgumentNotValidException}
+     * @return {@link ProblemDetail} instance with HTTP status 400
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
-        String details = ex.getBindingResult().getFieldErrors().stream()
+    public ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
+        String details = exception.getBindingResult().getFieldErrors().stream()
                 .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
                 .collect(Collectors.joining("; "));
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, details);

@@ -1,33 +1,26 @@
 package org.astonhw.services;
 
 import org.astonhw.common.dto.UserEvent;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
-public class NotificationServiceTest {
+public class NotificationServiceImplTest {
 
     @Mock
     EmailService emailService;
 
     @InjectMocks
-    NotificationService notificationService;
-
-    @BeforeEach
-    void printStartTestMessage(TestInfo testInfo) {
-        System.out.println("==========" + testInfo.getDisplayName() + " started==========");
-    }
-
-    @AfterEach
-    void printEndTestMessage(TestInfo testInfo) {
-        System.out.println("===========" + testInfo.getDisplayName() + " ended===========");
-    }
+    NotificationServiceImpl notificationService;
 
     @Test
     @DisplayName("CREATED, sendCreatedUserEmail")

@@ -17,6 +17,9 @@ import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Kafka producer config for handling user events
+ */
 @Configuration
 public class KafkaUserEventProducerConfig {
     @Value("${spring.kafka.bootstrap-servers}")
@@ -28,6 +31,11 @@ public class KafkaUserEventProducerConfig {
     @Value("1")
     private int replicaCount;
 
+    /**
+     * Generates Kafka producer factory for {@link UserEvent}
+     *
+     * @return configured instance of {@link DefaultKafkaProducerFactory}
+     */
     @Bean
     public ProducerFactory<String, UserEvent> producerFactory() {
         Map<String, Object> config = new HashMap<>();
@@ -37,12 +45,23 @@ public class KafkaUserEventProducerConfig {
         return new DefaultKafkaProducerFactory<>(config);
     }
 
+    /**
+     * Generates Kafka template for {@link UserEvent}
+     *
+     * @param producerFactory
+     * @return instance of {@link KafkaTemplate}
+     */
     @Bean
     @Primary
     public KafkaTemplate<String, UserEvent> kafkaTemplateEvent(ProducerFactory<String, UserEvent> producerFactory) {
         return new KafkaTemplate<>(producerFactory);
     }
 
+    /**
+     * Builds new topic
+     *
+     * @return instance of {@link NewTopic}
+     */
     @Bean
     public NewTopic userEventTopic() {
         return TopicBuilder.name(topicName)

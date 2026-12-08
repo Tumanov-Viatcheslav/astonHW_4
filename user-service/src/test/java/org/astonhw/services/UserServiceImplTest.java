@@ -8,12 +8,20 @@ import org.astonhw.exceptions.UserNotFoundException;
 import org.astonhw.kafka.UserEventProducer;
 import org.astonhw.mappers.UserDtoMapper;
 import org.astonhw.repositories.UserRepository;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,12 +29,13 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
+public class UserServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
@@ -40,13 +49,7 @@ public class UserServiceTest {
 
     @BeforeEach
     void setUpAndPrintStartTestMessage(TestInfo testInfo) {
-        userService = new UserService(userRepository, mapper, userEventProducer);
-        System.out.println("==========" + testInfo.getDisplayName() + " started==========");
-    }
-
-    @AfterEach
-    void printEndTestMessage(TestInfo testInfo) {
-        System.out.println("===========" + testInfo.getDisplayName() + " ended===========");
+        userService = new UserServiceImpl(userRepository, mapper, userEventProducer);
     }
 
     @Nested
@@ -68,9 +71,9 @@ public class UserServiceTest {
             verify(userRepository).save(any(User.class));
             verify(userEventProducer).sendUserEvent(UserEvent.created(userRequest.email()));
 
-            assertEquals("ValidName", userResponse.name());
-            assertEquals("valid@email.com", userResponse.email());
-            assertEquals(20, userResponse.age());
+            assertThat(userResponse.name()).isEqualTo("ValidName");
+            assertThat(userResponse.email()).isEqualTo("valid@email.com");
+            assertThat(userResponse.age()).isEqualTo(20);
         }
     }
 
@@ -187,7 +190,6 @@ public class UserServiceTest {
             assertThatThrownBy(() -> userService.delete(2L))
                     .isInstanceOf(UserNotFoundException.class)
                     .hasMessageContaining("2");
-
 
             verifyNoInteractions(userEventProducer);
         }

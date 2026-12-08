@@ -11,10 +11,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.net.URI;
 import java.util.stream.Collectors;
 
+/**
+ * Exception handler for users rest controller
+ * Intercepts exceptions and maps them to {@link ProblemDetail} responses
+ */
 @RestControllerAdvice
 public class UserExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(UserExceptionHandler.class);
 
+    /**
+     * Handles {@link UserNotFoundException}
+     *
+     * @param exception thrown {@link UserNotFoundException}
+     * @return {@link ProblemDetail} instance with HTTP status 404
+     */
     @ExceptionHandler(UserNotFoundException.class)
     public ProblemDetail handleNotFound(UserNotFoundException exception) {
         logger.warn("Error - user not found: {}", exception.getMessage());
@@ -24,6 +34,12 @@ public class UserExceptionHandler {
         return problemDetail;
     }
 
+    /**
+     * Handles {@link MethodArgumentNotValidException}
+     *
+     * @param exception thrown {@link MethodArgumentNotValidException}
+     * @return {@link ProblemDetail} instance with HTTP status 400
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
         logger.warn("Error - validation: {}", exception.getMessage());

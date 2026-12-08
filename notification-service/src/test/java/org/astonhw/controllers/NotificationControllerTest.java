@@ -3,7 +3,8 @@ package org.astonhw.controllers;
 import org.astonhw.common.dto.UserOperation;
 import org.astonhw.dto.SendEmailRequest;
 import org.astonhw.services.EmailService;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -26,16 +27,6 @@ public class NotificationControllerTest {
 
     @MockitoBean
     EmailService emailService;
-
-    @BeforeEach
-    void printStartTestMessage(TestInfo testInfo) {
-        System.out.println("==========" + testInfo.getDisplayName() + " started==========");
-    }
-
-    @AfterEach
-    void printEndTestMessage(TestInfo testInfo) {
-        System.out.println("===========" + testInfo.getDisplayName() + " ended===========");
-    }
 
     @Test
     @DisplayName("CREATED, sendCreatedUserEmail, 200")

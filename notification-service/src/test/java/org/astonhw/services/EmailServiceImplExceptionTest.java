@@ -11,18 +11,18 @@ import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
-import static org.assertj.core.api.AssertionsForClassTypes.*;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
 @ExtendWith(MockitoExtension.class)
-public class EmailServiceExceptionTest {
-
+public class EmailServiceImplExceptionTest {
     @Mock
     JavaMailSender mailSender;
     @InjectMocks
-    EmailService emailService;
+    EmailServiceImpl emailService;
 
     @Test
     @DisplayName("SMTP down, EmailSendingException")

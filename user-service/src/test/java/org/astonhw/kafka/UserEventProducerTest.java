@@ -7,8 +7,6 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.astonhw.common.dto.UserEvent;
 import org.astonhw.common.dto.UserOperation;
 import org.astonhw.configs.KafkaUserEventProducerConfig;
-import org.astonhw.repositories.UserRepository;
-import org.astonhw.services.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +18,6 @@ import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Duration;
 import java.util.Map;
@@ -46,12 +43,6 @@ public class UserEventProducerTest {
     UserEventProducer producer;
     @Autowired
     EmbeddedKafkaBroker broker;
-
-    @MockitoBean
-    UserRepository userRepository;
-
-    @MockitoBean
-    UserService userService;
 
     @Test
     @DisplayName("sendUserEvent, message in topic user-events")

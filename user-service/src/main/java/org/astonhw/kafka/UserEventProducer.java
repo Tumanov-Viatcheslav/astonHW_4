@@ -15,6 +15,9 @@ import org.springframework.util.MimeTypeUtils;
 
 import java.util.Map;
 
+/**
+ * Kafka producer for user events
+ */
 @Service
 public class UserEventProducer {
     @Value("${app.kafka.topics.user-events-topic}")
@@ -30,6 +33,11 @@ public class UserEventProducer {
         this.partitionMapOperation = partitionMapOperation;
     }
 
+    /**
+     * Builds message of user event, sends it to Kafka and handles acknowledgement
+     *
+     * @param userEvent
+     */
     public void sendUserEvent(UserEvent userEvent) {
         Integer partition = partitionMapOperation.get(userEvent.operation());
 

@@ -1,10 +1,11 @@
 package org.astonhw.mappers;
 
-
 import org.astonhw.dto.UserRequest;
 import org.astonhw.dto.UserResponse;
 import org.astonhw.entities.User;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.mapstruct.factory.Mappers;
 
 import java.time.Instant;
@@ -14,16 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class UserMapperTest {
     private final UserDtoMapper userDtoMapper = Mappers.getMapper(UserDtoMapper.class);
     private static final Instant CREATED_AT = Instant.parse("2026-11-28T10:00:00Z");
-
-    @BeforeEach
-    void printStartTestMessage(TestInfo testInfo) {
-        System.out.println("==========" + testInfo.getDisplayName() + " started==========");
-    }
-
-    @AfterEach
-    void printEndTestMessage(TestInfo testInfo) {
-        System.out.println("===========" + testInfo.getDisplayName() + " ended===========");
-    }
 
     @Nested
     @DisplayName("toResponse")

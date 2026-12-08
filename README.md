@@ -20,7 +20,7 @@ curl.exe -i -X DELETE http://localhost:8080/api/users/1
 
 curl.exe -i -X POST http://localhost:8081/api/notifications/send `
 -H "Content-Type: application/json" `
--d '{\"operation\":\"CREATED\",\"email\":\"tslavich@bk.ru\"}'
+-d '{\"operation\":\"CREATED\",\"email\":\"valid@email.com\"}'
 
 http://localhost:8025 to see sent emails
 

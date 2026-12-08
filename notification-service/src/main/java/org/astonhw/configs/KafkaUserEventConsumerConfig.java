@@ -16,6 +16,9 @@ import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Kafka consumer config for handling user events
+ */
 @Configuration
 @EnableKafka
 public class KafkaUserEventConsumerConfig {
@@ -28,6 +31,12 @@ public class KafkaUserEventConsumerConfig {
     @Value("1")
     private int replicaCount;
 
+
+    /**
+     * Generates Kafka consumer factory for {@link UserEvent}
+     *
+     * @return configured instance of {@link DefaultKafkaConsumerFactory}
+     */
     @Bean
     public ConsumerFactory<String, UserEvent> userEventConsumerFactory() {
         Map<String, Object> config = new HashMap<>();
@@ -44,6 +53,13 @@ public class KafkaUserEventConsumerConfig {
         return new DefaultKafkaConsumerFactory<>(config);
     }
 
+    /**
+     * Generates {@link ConcurrentKafkaListenerContainerFactory}
+     * from Kafka consumer factory for user events
+     *
+     * @param userEventConsumerFactory Kafka consumer factory for user events
+     * @return concurrent Kafka listener container factory
+     */
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, UserEvent> kafkaListenerContainerFactory(
             ConsumerFactory<String, UserEvent> userEventConsumerFactory) {
