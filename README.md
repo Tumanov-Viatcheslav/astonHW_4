@@ -14,9 +14,15 @@ curl.exe http://localhost:8080/api/users/1
 
 curl.exe -i -X PUT http://localhost:8080/api/users/1 `
 -H "Content-Type: application/json" `
--d '{\"name\":\"ValidNameUpdate\",\"email\":\"validupdate@email.com\",\"age\":31}'
+-d '{\"name\":\"ValidNameUpdate\",\"email\":\"valid@email.com\",\"age\":31}'
 
 curl.exe -i -X DELETE http://localhost:8080/api/users/1
+
+curl.exe -i -X POST http://localhost:8081/api/notifications/send `
+-H "Content-Type: application/json" `
+-d '{\"operation\":\"CREATED\",\"email\":\"valid@email.com\"}'
+
+http://localhost:8025 to see sent emails
 
 # Shut down application
 docker compose down

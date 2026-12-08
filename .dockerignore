@@ -1,4 +1,7 @@
-target/
+**/target/
+**/*.jar
+**/*.log
+
 logs/
 .idea/
 *.iml
