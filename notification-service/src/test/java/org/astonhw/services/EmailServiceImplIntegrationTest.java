@@ -30,9 +30,6 @@ public class EmailServiceImplIntegrationTest {
                     .withUser("test@astonhw.org", "password"))
             .withPerMethodLifecycle(true);
 
-    @Mock
-    JavaMailSender mailSender;
-
     @Autowired
     EmailService emailService;
 

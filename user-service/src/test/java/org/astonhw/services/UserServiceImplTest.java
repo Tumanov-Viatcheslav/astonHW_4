@@ -48,7 +48,7 @@ public class UserServiceImplTest {
     private static final Instant CREATED_AT = Instant.parse("2026-11-28T10:00:00Z");
 
     @BeforeEach
-    void setUpAndPrintStartTestMessage(TestInfo testInfo) {
+    void setUpAndPrintStartTestMessage() {
         userService = new UserServiceImpl(userRepository, mapper, userEventProducer);
     }
 
