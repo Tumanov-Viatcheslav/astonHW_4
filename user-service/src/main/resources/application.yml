@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: user-service
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+
+logging:
+  level:
+    root: INFO
+    org.astonhw: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.hibernate: WARN
+    org.springframework: INFO
+    org.apache.kafka: INFO
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+    file:    "%d{ISO8601} %-5level [%thread] %logger{36} - %msg%n"
+
+  file:
+    name: logs/aston.log
+    max-size: 50MB
+    max-history: 30
+
+
+  charset:
+    console: UTF-8
+    file: UTF-8
+
+app:
+  kafka:
+    topics:
+      user-events-topic: user-events
+
+server:
+  port: 8080

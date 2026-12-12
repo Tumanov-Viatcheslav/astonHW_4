@@ -1,0 +1,14 @@
+spring:
+  mail:
+    host: 127.0.0.1
+    port: 3025
+    username: test@astonhw.org
+    password: password
+    protocol: smtp
+    test-connection: false
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false

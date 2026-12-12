@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: notification-service
+
+  mail:
+    host: mailhog
+    port: 1025
+    username: dummy
+    password: dummy
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: user-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: org.astonhw.common.dto
+        spring.json.value.default.type: org.astonhw.common.dto.UserEvent
+
+logging:
+  level:
+    root: INFO
+    org.astonhw: DEBUG
+    org.springframework: INFO
+    org.springframework.kafka: INFO
+    org.apache.kafka: INFO
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+    file:    "%d{ISO8601} %-5level [%thread] %logger{36} - %msg%n"
+
+  file:
+    name: logs/aston.log
+    max-size: 50MB
+    max-history: 30
+
+
+  charset:
+    console: UTF-8
+    file: UTF-8
+
+app:
+  kafka:
+    topics:
+      user-events-topic: user-events
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, beans
