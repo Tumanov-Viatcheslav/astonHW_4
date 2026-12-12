@@ -44,6 +44,13 @@ logging:
     console: UTF-8
     file: UTF-8
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    urls-to-exclude: /actuator/**
+
 app:
   kafka:
     topics:

@@ -3,6 +3,7 @@ package org.astonhw.controllers;
 import org.astonhw.dto.UserRequest;
 import org.astonhw.dto.UserResponse;
 import org.astonhw.exceptions.UserNotFoundException;
+import org.astonhw.modelassemblers.UserModelAssembler;
 import org.astonhw.services.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +17,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +32,6 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.contains;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
@@ -56,6 +60,34 @@ class UserControllerTest {
     @MockitoBean
     private UserService userService;
 
+    @MockitoBean
+    private UserModelAssembler userModelAssembler;
+
+    private EntityModel<UserResponse> modelOf(UserResponse userResponse) {
+        return EntityModel.of(userResponse,
+                Link.of("/api/users/" + userResponse.id(), IanaLinkRelations.SELF),
+                Link.of("/api/users", "users"));
+    }
+
+    private PagedModel<EntityModel<UserResponse>> pagedModelOf(Page<UserResponse> page) {
+        List<EntityModel<UserResponse>> items = page.getContent().stream()
+                .map(u -> EntityModel.of(u,
+                        Link.of("/api/users/" + u.id(), IanaLinkRelations.SELF)))
+                .toList();
+
+        var metadata = new PagedModel.PageMetadata(
+                page.getSize(),
+                page.getNumber(),
+                page.getTotalElements(),
+                page.getTotalPages());
+
+        var selfLink = Link.of(
+                "/api/users?page=%d&size=%d".formatted(page.getNumber(), page.getSize()),
+                IanaLinkRelations.SELF);
+
+        return PagedModel.of(items, metadata, selfLink);
+    }
+
     @Nested
     @DisplayName("POST /api/users")
      class CreateUser {
@@ -66,6 +98,7 @@ class UserControllerTest {
             UserResponse userResponse = new UserResponse(1L, "ValidName", "valid@email.com", 20, Instant.now());
 
             when(userService.create(any(UserRequest.class))).thenReturn(userResponse);
+            when(userModelAssembler.toModel(userResponse)).thenReturn(modelOf(userResponse));
 
             mockMvc.perform(
                             post("/api/users")
@@ -79,9 +112,12 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.name").value("ValidName"))
                     .andExpect(jsonPath("$.email").value("valid@email.com"))
                     .andExpect(jsonPath("$.age").value(20))
-                    .andExpect(jsonPath("$.createdAt").isNotEmpty());
+                    .andExpect(jsonPath("$.createdAt").isNotEmpty())
+                    .andExpect(jsonPath("$._links.self.href").value(containsString("/api/users/1")))
+                    .andExpect(jsonPath("$._links.users.href").value(containsString("/api/users")));
 
             verify(userService).create(any(UserRequest.class));
+            verify(userModelAssembler).toModel(userResponse);
         }
 
         @Test
@@ -97,6 +133,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -112,6 +149,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -127,6 +165,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -142,6 +181,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -157,6 +197,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @ParameterizedTest
@@ -173,6 +214,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
     }
 
@@ -183,16 +225,21 @@ class UserControllerTest {
         @DisplayName("Found user, 200")
         void getById_whenFound_returns200() throws Exception {
             UserResponse userResponse = new UserResponse(1L, "ValidName", "valid@email.com", 20, Instant.now());
+
             when(userService.findById(1L)).thenReturn(Optional.of(userResponse));
+            when(userModelAssembler.toModel(userResponse)).thenReturn(modelOf(userResponse));
 
             mockMvc.perform(get("/api/users/{id}", 1L))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value(1))
                     .andExpect(jsonPath("$.name").value("ValidName"))
                     .andExpect(jsonPath("$.email").value("valid@email.com"))
-                    .andExpect(jsonPath("$.age").value(20));
+                    .andExpect(jsonPath("$.age").value(20))
+                    .andExpect(jsonPath("$._links.self.href").value(containsString("/api/users/1")))
+                    .andExpect(jsonPath("$._links.users.href").value(containsString("/api/users")));
 
             verify(userService).findById(1L);
+            verify(userModelAssembler).toModel(userResponse);
         }
 
         @Test
@@ -205,6 +252,7 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.detail", containsString("4")));
 
             verify(userService).findById(4L);
+            verifyNoInteractions(userModelAssembler);
         }
     }
 
@@ -216,13 +264,16 @@ class UserControllerTest {
         void getAll_emptyPage_returns200() throws Exception {
             Page<UserResponse> empty = Page.empty();
             when(userService.findAll(any(Pageable.class))).thenReturn(empty);
+            when(userModelAssembler.toPagedModel(empty)).thenReturn(pagedModelOf(empty));
 
             mockMvc.perform(get("/api/users"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.content").isArray())
-                    .andExpect(jsonPath("$.content", hasSize(0)));
+                    .andExpect(jsonPath("$._links.self").exists())
+                    .andExpect(jsonPath("$._embedded.userResponseList").doesNotExist())
+                    .andExpect(jsonPath("$.page.totalElements").value(0));
 
             verify(userService).findAll(any(Pageable.class));
+            verify(userModelAssembler).toPagedModel(empty);
         }
 
         @Test
@@ -234,13 +285,21 @@ class UserControllerTest {
             );
             Page<UserResponse> page = new PageImpl<>(list, PageRequest.of(0, 20, Sort.by("id")), 2);
             when(userService.findAll(any(Pageable.class))).thenReturn(page);
+            when(userModelAssembler.toPagedModel(page)).thenReturn(pagedModelOf(page));
 
             mockMvc.perform(get("/api/users"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.content", hasSize(2)))
-                    .andExpect(jsonPath("$.content[*].name", contains("ValidName1", "ValidName2")));
+                    .andExpect(jsonPath("$._links.self.href").value(containsString("/api/users?page=0&size=20")))
+                    .andExpect(jsonPath("$._embedded.userResponseList", hasSize(2)))
+                    .andExpect(jsonPath("$._embedded.userResponseList[0]._links.self.href")
+                            .value(containsString("/api/users/1")))
+                    .andExpect(jsonPath("$._embedded.userResponseList[1]._links.self.href")
+                            .value(containsString("/api/users/2")))
+                    .andExpect(jsonPath("$.page.totalElements").value(2))
+                    .andExpect(jsonPath("$.page.number").value(0));
 
             verify(userService).findAll(any(Pageable.class));
+            verify(userModelAssembler).toPagedModel(page);
         }
     }
 
@@ -256,6 +315,7 @@ class UserControllerTest {
             UserResponse userResponse = new UserResponse(1L, "NewValidName", "newvalid@email.com", 30, existingUser.createdAt());
 
             when(userService.update(eq(1L), any(UserRequest.class))).thenReturn(userResponse);
+            when(userModelAssembler.toModel(userResponse)).thenReturn(modelOf(userResponse));
 
             mockMvc.perform(
                             put("/api/users/{id}", 1L)
@@ -267,9 +327,12 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.name").value("NewValidName"))
                     .andExpect(jsonPath("$.email").value("newvalid@email.com"))
                     .andExpect(jsonPath("$.age").value(30))
-                    .andExpect(jsonPath("$.createdAt").value(existingUser.createdAt().toString()));
+                    .andExpect(jsonPath("$.createdAt").value(existingUser.createdAt().toString()))
+                    .andExpect(jsonPath("$._links.self.href").value(containsString("/api/users/1")))
+                    .andExpect(jsonPath("$._links.users.href").value(containsString("/api/users")));
 
             verify(userService).update(eq(1L), any(UserRequest.class));
+            verify(userModelAssembler).toModel(userResponse);
         }
 
         @Test
@@ -285,6 +348,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -300,6 +364,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -315,6 +380,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -330,6 +396,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -345,6 +412,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @ParameterizedTest
@@ -361,6 +429,7 @@ class UserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(userService);
+            verifyNoInteractions(userModelAssembler);
         }
 
         @Test
@@ -378,6 +447,7 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.detail", containsString("4")));
 
             verify(userService).update(eq(4L), any(UserRequest.class));
+            verifyNoInteractions(userModelAssembler);
         }
     }
 
