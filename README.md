@@ -24,6 +24,9 @@ curl.exe -i -X POST http://localhost:8081/api/notifications/send `
 
 http://localhost:8025 to see sent emails
 
+http://localhost:8080/swagger-ui/index.html - Swagger UI for users
+http://localhost:8081/swagger-ui/index.html - Swagger UI for notifications
+
 # Shut down application
 docker compose down
 docker compose down -v
