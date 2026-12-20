@@ -1,0 +1,15 @@
+management:
+  endpoint:
+    gateway:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: gateway
+
+spring:
+  application:
+    name: gateway-service
+
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URI:http://config-server:8888}
