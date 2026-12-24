@@ -4,11 +4,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * Main entry point for the user-service module
  */
 @SpringBootApplication
+@EnableDiscoveryClient
 public class UserApplication {
 
     private static final Logger logger = LoggerFactory.getLogger(UserApplication.class);
