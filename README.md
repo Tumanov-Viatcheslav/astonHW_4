@@ -1,5 +1,6 @@
 # Launch application
 docker compose up -d --build
+
 docker compose ps # wait for healthy
 # Basic api interaction
 curl http://localhost:8080/actuator/health
@@ -28,6 +29,7 @@ http://localhost:8080/swagger-ui/index.html - Swagger UI
 
 # Shut down application
 docker compose down
+
 docker compose down -v
 
 # Tests
